@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffffff">
+<title>Escáner de Tickets QR</title>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; min-height: 100vh; }
+
+  .header { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 14px 16px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 10; }
+  .header h1 { font-size: 17px; font-weight: 600; }
+  .header .dot { width: 10px; height: 10px; border-radius: 50%; background: #ccc; flex-shrink: 0; }
+  .header .dot.activo { background: #22c55e; animation: pulso 1.5s infinite; }
+  @keyframes pulso { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .container { padding: 16px; max-width: 480px; margin: 0 auto; }
+
+  .contadores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .contador { background: #fff; border-radius: 12px; padding: 12px 8px; text-align: center; border: 1px solid #e8e8e8; }
+  .contador .num { font-size: 26px; font-weight: 600; line-height: 1; }
+  .contador .label { font-size: 11px; color: #888; margin-top: 4px; }
+  .num-verde { color: #16a34a; }
+  .num-gris { color: #888; }
+
+  .resultado { border-radius: 14px; padding: 20px 16px; margin-bottom: 16px; text-align: center; display: none; }
+  .resultado .icono { font-size: 42px; margin-bottom: 8px; }
+  .resultado .titulo { font-size: 18px; font-weight: 600; }
+  .resultado .sub { font-size: 13px; margin-top: 6px; opacity: 0.85; }
+  .res-ok { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+  .res-dup { background: #fef9c3; color: #713f12; border: 1px solid #fde047; }
+  .res-no { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+
+  .camara-box { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #000; aspect-ratio: 1; margin-bottom: 14px; display: none; }
+  #video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #canvas-qr { display: none; }
+  .mira { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 58%; aspect-ratio: 1; border: 2px solid rgba(255,255,255,0.7); border-radius: 14px; pointer-events: none; }
+  .mira-tl, .mira-tr, .mira-bl, .mira-br { position: absolute; width: 22px; height: 22px; border-color: #fff; border-style: solid; }
+  .mira-tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-radius: 5px 0 0 0; }
+  .mira-tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; border-radius: 0 5px 0 0; }
+  .mira-bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-radius: 0 0 0 5px; }
+  .mira-br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 5px 0; }
+  .camara-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.55); color: #fff; font-size: 12px; padding: 5px 14px; border-radius: 20px; white-space: nowrap; }
+
+  .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .btn { border: 1.5px solid #d0d0d0; background: #fff; border-radius: 12px; padding: 13px 8px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; color: #1a1a1a; transition: background 0.15s; -webkit-tap-highlight-color: transparent; }
+  .btn:active { background: #f0f0f0; }
+  .btn-camara-activa { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+  .btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+  .manual-box { background: #fff; border-radius: 12px; border: 1px solid #e0e0e0; padding: 14px; margin-bottom: 16px; display: none; }
+  .manual-box label { font-size: 12px; color: #888; display: block; margin-bottom: 8px; }
+  .manual-row { display: flex; gap: 8px; }
+  .manual-row input { flex: 1; border: 1.5px solid #d0d0d0; border-radius: 10px; padding: 11px 12px; font-size: 16px; outline: none; font-family: monospace; }
+  .manual-row input:focus { border-color: #3b82f6; }
+  .manual-row button { background: #1d4ed8; color: #fff; border: none; border-radius: 10px; padding: 0 18px; font-size: 15px; cursor: pointer; flex-shrink: 0; }
+  .manual-row button:active { background: #1e40af; }
+
+  .card { background: #fff; border-radius: 14px; border: 1px solid #e8e8e8; overflow: hidden; margin-bottom: 16px; }
+  .card-header { padding: 12px 14px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+  .card-header span { font-size: 14px; font-weight: 600; }
+  .card-header button { font-size: 12px; background: none; border: 1px solid #d0d0d0; border-radius: 8px; padding: 5px 12px; cursor: pointer; color: #555; display: flex; align-items: center; gap: 5px; }
+  .card-header button:active { background: #f5f5f5; }
+  .card-body { padding: 10px 12px; max-height: 220px; overflow-y: auto; }
+
+  .ticket-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border-radius: 9px; border: 1px solid #f0f0f0; margin-bottom: 6px; }
+  .ticket-codigo { font-family: monospace; font-size: 13px; }
+  .badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+  .badge-pend { background: #f3f4f6; color: #6b7280; }
+  .badge-ok { background: #dcfce7; color: #16a34a; }
+  .badge-dup { background: #fef9c3; color: #854d0e; }
+
+  .edit-panel { background: #fff; border-radius: 14px; border: 1px solid #e8e8e8; overflow: hidden; margin-bottom: 16px; display: none; }
+  .edit-panel .card-header { border-bottom: 1px solid #f0f0f0; }
+  .edit-panel .edit-body { padding: 14px; }
+  .edit-panel label { font-size: 12px; color: #888; display: block; margin-bottom: 6px; }
+  .edit-panel textarea { width: 100%; height: 140px; border: 1.5px solid #d0d0d0; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-family: monospace; resize: vertical; outline: none; }
+  .edit-panel textarea:focus { border-color: #3b82f6; }
+  .edit-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .edit-btns button { padding: 11px 8px; border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1.5px solid #d0d0d0; background: #fff; color: #1a1a1a; }
+  .edit-btns .btn-guardar { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  .edit-btns button:active { opacity: 0.8; }
+
+  .footer { text-align: center; padding: 8px 16px 24px; font-size: 11px; color: #bbb; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="dot" id="dot-camara"></div>
+  <h1>Escáner de Tickets QR</h1>
+</div>
+
+<div class="container">
+
+  <div class="contadores">
+    <div class="contador">
+      <div class="num" id="cnt-total">0</div>
+      <div class="label">Total</div>
+    </div>
+    <div class="contador">
+      <div class="num num-verde" id="cnt-ok">0</div>
+      <div class="label">Ingresaron</div>
+    </div>
+    <div class="contador">
+      <div class="num num-gris" id="cnt-pend">0</div>
+      <div class="label">Pendientes</div>
+    </div>
+  </div>
+
+  <div class="resultado" id="resultado">
+    <div class="icono" id="res-icono"></div>
+    <div class="titulo" id="res-titulo"></div>
+    <div class="sub" id="res-sub"></div>
+  </div>
+
+  <div class="camara-box" id="camara-box">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="canvas-qr"></canvas>
+    <div class="mira">
+      <div class="mira-tl"></div>
+      <div class="mira-tr"></div>
+      <div class="mira-bl"></div>
+      <div class="mira-br"></div>
+    </div>
+    <div class="camara-hint">Apunta al código QR</div>
+  </div>
+
+  <div class="botones">
+    <button class="btn" id="btn-camara" onclick="toggleCamara()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      Cámara QR
+    </button>
+    <button class="btn" id="btn-manual" onclick="toggleManual()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h.01M14 17h.01M17 14h.01M17 17h.01M20 14h.01M20 17h.01"/></svg>
+      Manual
+    </button>
+  </div>
+
+  <div class="manual-box" id="manual-box">
+    <label>Escribe o pega el código del ticket</label>
+    <div class="manual-row">
+      <input type="text" id="input-codigo" placeholder="TKT-001" autocapitalize="characters" autocomplete="off" />
+      <button onclick="submitManual()">OK</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span>Lista de tickets</span>
+      <button onclick="toggleEditar()">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Editar lista
+      </button>
+    </div>
+    <div class="card-body" id="lista-tickets"></div>
+  </div>
+
+  <div class="edit-panel" id="edit-panel">
+    <div class="card-header"><span>Editar lista de tickets</span></div>
+    <div class="edit-body">
+      <label>Un código por línea — se guardan automáticamente al presionar Guardar</label>
+      <textarea id="textarea-tickets" placeholder="TKT-001&#10;TKT-002&#10;TKT-003"></textarea>
+      <div class="edit-btns">
+        <button class="btn-guardar" onclick="guardarLista()">Guardar lista</button>
+        <button onclick="resetearEscaneos()">Reiniciar escaneos</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">Los datos se guardan en este dispositivo · No requiere internet</div>
+
+<script>
+let tickets = {};
+let camaraActiva = false;
+let streamActivo = null;
+let scanLoop = null;
+let ultimoCodigo = '';
+let ultimoTiempo = 0;
+const COOLDOWN = 3000;
+
+const defaultCodes = [
+  "TKT-001","TKT-002","TKT-003","TKT-004","TKT-005",
+  "TKT-006","TKT-007","TKT-008","TKT-009","TKT-010"
+];
+
+function ls_get(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
+function ls_set(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+
+function init() {
+  const saved = ls_get('tickets_qr_v2');
+  if (saved) { try { tickets = JSON.parse(saved); } catch(e) { cargarDefault(); } }
+  else { cargarDefault(); }
+  renderLista();
+  actualizarContadores();
+}
+
+function cargarDefault() {
+  tickets = {};
+  defaultCodes.forEach(c => tickets[c] = { escaneado: false, veces: 0 });
+}
+
+function guardar() { ls_set('tickets_qr_v2', JSON.stringify(tickets)); }
+
+function renderLista() {
+  const el = document.getElementById('lista-tickets');
+  const keys = Object.keys(tickets);
+  if (!keys.length) {
+    el.innerHTML = '<p style="font-size:13px;color:#aaa;text-align:center;padding:10px 0;">Sin tickets cargados</p>';
+    return;
+  }
+  el.innerHTML = keys.map(k => {
+    const t = tickets[k];
+    let badge = !t.escaneado
+      ? '<span class="badge badge-pend">Pendiente</span>'
+      : t.veces === 1
+        ? '<span class="badge badge-ok">✓ Ingresó</span>'
+        : `<span class="badge badge-dup">⚠ ×${t.veces} duplicado</span>`;
+    return `<div class="ticket-item"><span class="ticket-codigo">${k}</span>${badge}</div>`;
+  }).join('');
+}
+
+function actualizarContadores() {
+  const keys = Object.keys(tickets);
+  const ok = keys.filter(k => tickets[k].escaneado).length;
+  document.getElementById('cnt-total').textContent = keys.length;
+  document.getElementById('cnt-ok').textContent = ok;
+  document.getElementById('cnt-pend').textContent = keys.length - ok;
+}
+
+function mostrarResultado(clase, icono, titulo, sub) {
+  const el = document.getElementById('resultado');
+  el.className = 'resultado ' + clase;
+  el.style.display = 'block';
+  document.getElementById('res-icono').textContent = icono;
+  document.getElementById('res-titulo').textContent = titulo;
+  document.getElementById('res-sub').textContent = sub;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+function procesarCodigo(raw) {
+  const codigo = (raw || '').trim().toUpperCase();
+  if (!codigo) return;
+  const ahora = Date.now();
+  if (codigo === ultimoCodigo && (ahora - ultimoTiempo) < COOLDOWN) return;
+  ultimoCodigo = codigo;
+  ultimoTiempo = ahora;
+
+  if (tickets.hasOwnProperty(codigo)) {
+    tickets[codigo].veces = (tickets[codigo].veces || 0) + 1;
+    if (tickets[codigo].veces === 1) {
+      tickets[codigo].escaneado = true;
+      mostrarResultado('res-ok', '✅', '¡Acceso permitido!', codigo + ' — validado correctamente.');
+    } else {
+      mostrarResultado('res-dup', '⚠️', 'Ticket ya utilizado', codigo + ' fue escaneado ' + tickets[codigo].veces + ' veces.');
+    }
+  } else {
+    mostrarResultado('res-no', '❌', 'Ticket no encontrado', '"' + codigo + '" no existe en la lista.');
+  }
+  guardar();
+  renderLista();
+  actualizarContadores();
+}
+
+async function toggleCamara() {
+  camaraActiva ? detenerCamara() : await iniciarCamara();
+}
+
+async function iniciarCamara() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } }
+    });
+    streamActivo = stream;
+    const video = document.getElementById('video');
+    video.srcObject = stream;
+    await video.play();
+    document.getElementById('camara-box').style.display = 'block';
+    document.getElementById('btn-camara').classList.add('btn-camara-activa');
+    document.getElementById('btn-camara').innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M21 21H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3m3-3h6l2 3h4a2 2 0 0 1 2 2v9.34"/><circle cx="12" cy="13" r="4"/></svg>
+      Detener`;
+    document.getElementById('dot-camara').classList.add('activo');
+    document.getElementById('manual-box').style.display = 'none';
+    camaraActiva = true;
+    iniciarScanLoop();
+  } catch(e) {
+    mostrarResultado('res-no', '📵', 'Sin acceso a la cámara', 'Permite el permiso de cámara en el navegador e intenta de nuevo.');
+  }
+}
+
+function detenerCamara() {
+  if (streamActivo) { streamActivo.getTracks().forEach(t => t.stop()); streamActivo = null; }
+  if (scanLoop) { cancelAnimationFrame(scanLoop); scanLoop = null; }
+  const video = document.getElementById('video');
+  video.srcObject = null;
+  document.getElementById('camara-box').style.display = 'none';
+  document.getElementById('btn-camara').classList.remove('btn-camara-activa');
+  document.getElementById('btn-camara').innerHTML = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    Cámara QR`;
+  document.getElementById('dot-camara').classList.remove('activo');
+  camaraActiva = false;
+}
+
+function iniciarScanLoop() {
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas-qr');
+  const ctx = canvas.getContext('2d');
+  function tick() {
+    if (!camaraActiva) return;
+    if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      if (typeof jsQR !== 'undefined') {
+        const qr = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+        if (qr && qr.data) procesarCodigo(qr.data);
+      }
+    }
+    scanLoop = requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+function toggleManual() {
+  if (camaraActiva) detenerCamara();
+  const box = document.getElementById('manual-box');
+  const visible = box.style.display === 'block';
+  box.style.display = visible ? 'none' : 'block';
+  if (!visible) document.getElementById('input-codigo').focus();
+}
+
+function submitManual() {
+  const input = document.getElementById('input-codigo');
+  procesarCodigo(input.value);
+  input.value = '';
+  input.focus();
+}
+
+function toggleEditar() {
+  const panel = document.getElementById('edit-panel');
+  const visible = panel.style.display === 'block';
+  panel.style.display = visible ? 'none' : 'block';
+  if (!visible) document.getElementById('textarea-tickets').value = Object.keys(tickets).join('\n');
+}
+
+function guardarLista() {
+  const lineas = document.getElementById('textarea-tickets').value
+    .split('\n').map(l => l.trim().toUpperCase()).filter(l => l.length > 0);
+  const nuevos = {};
+  lineas.forEach(c => { nuevos[c] = tickets[c] || { escaneado: false, veces: 0 }; });
+  tickets = nuevos;
+  guardar();
+  renderLista();
+  actualizarContadores();
+  document.getElementById('edit-panel').style.display = 'none';
+}
+
+function resetearEscaneos() {
+  if (!confirm('¿Reiniciar todos los escaneos? Los códigos se conservan.')) return;
+  Object.keys(tickets).forEach(k => { tickets[k] = { escaneado: false, veces: 0 }; });
+  guardar();
+  renderLista();
+  actualizarContadores();
+  document.getElementById('edit-panel').style.display = 'none';
+}
+
+document.getElementById('input-codigo').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') submitManual();
+});
+
+init();
+</script>
+</body>
+</html>
