@@ -13,9 +13,9 @@
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; min-height: 100vh; }
 
   .header { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 14px 16px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 10; }
-  .header h1 { font-size: 17px; font-weight: 600; }
-  .header .dot { width: 10px; height: 10px; border-radius: 50%; background: #ccc; flex-shrink: 0; }
-  .header .dot.activo { background: #22c55e; animation: pulso 1.5s infinite; }
+  .header h1 { font-size: 17px; font-weight: 600; flex: 1; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #ccc; flex-shrink: 0; }
+  .dot.activo { background: #22c55e; animation: pulso 1.5s infinite; }
   @keyframes pulso { 0%,100%{opacity:1} 50%{opacity:0.4} }
 
   .container { padding: 16px; max-width: 480px; margin: 0 auto; }
@@ -27,27 +27,32 @@
   .num-verde { color: #16a34a; }
   .num-gris { color: #888; }
 
+  /* Resultado grande con nombre destacado */
   .resultado { border-radius: 14px; padding: 20px 16px; margin-bottom: 16px; text-align: center; display: none; }
-  .resultado .icono { font-size: 42px; margin-bottom: 8px; }
-  .resultado .titulo { font-size: 18px; font-weight: 600; }
-  .resultado .sub { font-size: 13px; margin-top: 6px; opacity: 0.85; }
-  .res-ok { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+  .resultado .icono { font-size: 48px; margin-bottom: 10px; }
+  .resultado .titulo { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .resultado .nombre-grande { font-size: 26px; font-weight: 800; line-height: 1.2; margin-bottom: 4px; letter-spacing: -0.3px; }
+  .resultado .empresa-txt { font-size: 14px; font-weight: 500; opacity: 0.8; margin-bottom: 6px; }
+  .resultado .codigo-txt { font-size: 12px; font-family: monospace; opacity: 0.65; background: rgba(0,0,0,0.08); display: inline-block; padding: 2px 10px; border-radius: 20px; }
+  .resultado .sub { font-size: 13px; margin-top: 6px; opacity: 0.8; }
+
+  .res-ok  { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
   .res-dup { background: #fef9c3; color: #713f12; border: 1px solid #fde047; }
-  .res-no { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+  .res-no  { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
 
   .camara-box { position: relative; width: 100%; border-radius: 16px; overflow: hidden; background: #000; aspect-ratio: 1; margin-bottom: 14px; display: none; }
   #video { width: 100%; height: 100%; object-fit: cover; display: block; }
   #canvas-qr { display: none; }
   .mira { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 58%; aspect-ratio: 1; border: 2px solid rgba(255,255,255,0.7); border-radius: 14px; pointer-events: none; }
   .mira-tl, .mira-tr, .mira-bl, .mira-br { position: absolute; width: 22px; height: 22px; border-color: #fff; border-style: solid; }
-  .mira-tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-radius: 5px 0 0 0; }
-  .mira-tr { top: -2px; right: -2px; border-width: 3px 3px 0 0; border-radius: 0 5px 0 0; }
-  .mira-bl { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-radius: 0 0 0 5px; }
-  .mira-br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 5px 0; }
+  .mira-tl { top:-2px; left:-2px; border-width:3px 0 0 3px; border-radius:5px 0 0 0; }
+  .mira-tr { top:-2px; right:-2px; border-width:3px 3px 0 0; border-radius:0 5px 0 0; }
+  .mira-bl { bottom:-2px; left:-2px; border-width:0 0 3px 3px; border-radius:0 0 0 5px; }
+  .mira-br { bottom:-2px; right:-2px; border-width:0 3px 3px 0; border-radius:0 0 5px 0; }
   .camara-hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.55); color: #fff; font-size: 12px; padding: 5px 14px; border-radius: 20px; white-space: nowrap; }
 
   .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-  .btn { border: 1.5px solid #d0d0d0; background: #fff; border-radius: 12px; padding: 13px 8px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; color: #1a1a1a; transition: background 0.15s; -webkit-tap-highlight-color: transparent; }
+  .btn { border: 1.5px solid #d0d0d0; background: #fff; border-radius: 12px; padding: 13px 8px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; color: #1a1a1a; -webkit-tap-highlight-color: transparent; }
   .btn:active { background: #f0f0f0; }
   .btn-camara-activa { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
   .btn svg { width: 20px; height: 20px; flex-shrink: 0; }
@@ -58,34 +63,37 @@
   .manual-row input { flex: 1; border: 1.5px solid #d0d0d0; border-radius: 10px; padding: 11px 12px; font-size: 16px; outline: none; font-family: monospace; }
   .manual-row input:focus { border-color: #3b82f6; }
   .manual-row button { background: #1d4ed8; color: #fff; border: none; border-radius: 10px; padding: 0 18px; font-size: 15px; cursor: pointer; flex-shrink: 0; }
-  .manual-row button:active { background: #1e40af; }
 
   .card { background: #fff; border-radius: 14px; border: 1px solid #e8e8e8; overflow: hidden; margin-bottom: 16px; }
   .card-header { padding: 12px 14px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
   .card-header span { font-size: 14px; font-weight: 600; }
   .card-header button { font-size: 12px; background: none; border: 1px solid #d0d0d0; border-radius: 8px; padding: 5px 12px; cursor: pointer; color: #555; display: flex; align-items: center; gap: 5px; }
-  .card-header button:active { background: #f5f5f5; }
   .card-body { padding: 10px 12px; max-height: 220px; overflow-y: auto; }
 
   .ticket-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border-radius: 9px; border: 1px solid #f0f0f0; margin-bottom: 6px; }
   .ticket-codigo { font-family: monospace; font-size: 13px; }
   .badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
   .badge-pend { background: #f3f4f6; color: #6b7280; }
-  .badge-ok { background: #dcfce7; color: #16a34a; }
-  .badge-dup { background: #fef9c3; color: #854d0e; }
+  .badge-ok   { background: #dcfce7; color: #16a34a; }
+  .badge-dup  { background: #fef9c3; color: #854d0e; }
 
   .edit-panel { background: #fff; border-radius: 14px; border: 1px solid #e8e8e8; overflow: hidden; margin-bottom: 16px; display: none; }
-  .edit-panel .card-header { border-bottom: 1px solid #f0f0f0; }
-  .edit-panel .edit-body { padding: 14px; }
-  .edit-panel label { font-size: 12px; color: #888; display: block; margin-bottom: 6px; }
-  .edit-panel textarea { width: 100%; height: 140px; border: 1.5px solid #d0d0d0; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-family: monospace; resize: vertical; outline: none; }
-  .edit-panel textarea:focus { border-color: #3b82f6; }
+  .edit-body { padding: 14px; }
+  .edit-body label { font-size: 12px; color: #888; display: block; margin-bottom: 6px; }
+  .edit-body textarea { width: 100%; height: 140px; border: 1.5px solid #d0d0d0; border-radius: 10px; padding: 10px 12px; font-size: 13px; font-family: monospace; resize: vertical; outline: none; }
+  .edit-body textarea:focus { border-color: #3b82f6; }
   .edit-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
   .edit-btns button { padding: 11px 8px; border-radius: 10px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1.5px solid #d0d0d0; background: #fff; color: #1a1a1a; }
   .edit-btns .btn-guardar { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-  .edit-btns button:active { opacity: 0.8; }
 
   .footer { text-align: center; padding: 8px 16px 24px; font-size: 11px; color: #bbb; }
+
+  /* Animación de entrada del resultado */
+  @keyframes slideIn {
+    from { opacity: 0; transform: scale(0.92) translateY(-8px); }
+    to   { opacity: 1; transform: scale(1)    translateY(0); }
+  }
+  .resultado.visible { animation: slideIn 0.2s ease-out; }
 </style>
 </head>
 <body>
@@ -98,34 +106,26 @@
 <div class="container">
 
   <div class="contadores">
-    <div class="contador">
-      <div class="num" id="cnt-total">0</div>
-      <div class="label">Total</div>
-    </div>
-    <div class="contador">
-      <div class="num num-verde" id="cnt-ok">0</div>
-      <div class="label">Ingresaron</div>
-    </div>
-    <div class="contador">
-      <div class="num num-gris" id="cnt-pend">0</div>
-      <div class="label">Pendientes</div>
-    </div>
+    <div class="contador"><div class="num" id="cnt-total">0</div><div class="label">Total</div></div>
+    <div class="contador"><div class="num num-verde" id="cnt-ok">0</div><div class="label">Ingresaron</div></div>
+    <div class="contador"><div class="num num-gris" id="cnt-pend">0</div><div class="label">Pendientes</div></div>
   </div>
 
   <div class="resultado" id="resultado">
     <div class="icono" id="res-icono"></div>
     <div class="titulo" id="res-titulo"></div>
-    <div class="sub" id="res-sub"></div>
+    <div class="nombre-grande" id="res-nombre" style="display:none"></div>
+    <div class="empresa-txt"   id="res-empresa" style="display:none"></div>
+    <div class="codigo-txt"    id="res-codigo" style="display:none"></div>
+    <div class="sub"           id="res-sub"></div>
   </div>
 
   <div class="camara-box" id="camara-box">
     <video id="video" autoplay playsinline muted></video>
     <canvas id="canvas-qr"></canvas>
     <div class="mira">
-      <div class="mira-tl"></div>
-      <div class="mira-tr"></div>
-      <div class="mira-bl"></div>
-      <div class="mira-br"></div>
+      <div class="mira-tl"></div><div class="mira-tr"></div>
+      <div class="mira-bl"></div><div class="mira-br"></div>
     </div>
     <div class="camara-hint">Apunta al código QR</div>
   </div>
@@ -163,8 +163,11 @@
   <div class="edit-panel" id="edit-panel">
     <div class="card-header"><span>Editar lista de tickets</span></div>
     <div class="edit-body">
-      <label>Un código por línea — se guardan automáticamente al presionar Guardar</label>
-      <textarea id="textarea-tickets" placeholder="TKT-001&#10;TKT-002&#10;TKT-003"></textarea>
+      <label>
+        Un código por línea. Puedes incluir nombre y empresa separados por coma:<br>
+        <small style="color:#3b82f6">TKT-001, Juan Pérez, Empresa ABC</small>
+      </label>
+      <textarea id="textarea-tickets" placeholder="TKT-001, Juan Pérez, Empresa ABC&#10;TKT-002, María González, Constructora Norte&#10;TKT-003"></textarea>
       <div class="edit-btns">
         <button class="btn-guardar" onclick="guardarLista()">Guardar lista</button>
         <button onclick="resetearEscaneos()">Reiniciar escaneos</button>
@@ -174,7 +177,7 @@
 
 </div>
 
-<div class="footer">Los datos se guardan en este dispositivo · No requiere internet</div>
+<div class="footer">Datos guardados en este dispositivo · No requiere internet</div>
 
 <script>
 let tickets = {};
@@ -185,16 +188,83 @@ let ultimoCodigo = '';
 let ultimoTiempo = 0;
 const COOLDOWN = 3000;
 
+// ── Audio con Web Audio API ────────────────────────────────────────────────────
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function sonarOK() {
+  try {
+    const ctx = getAudioCtx();
+    // Dos tonos ascendentes — "bip bip" de éxito
+    [[880, 0, 0.12], [1100, 0.13, 0.15]].forEach(([freq, delay, dur]) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0, ctx.currentTime + delay);
+      g.gain.linearRampToValueAtTime(0.35, ctx.currentTime + delay + 0.02);
+      g.gain.linearRampToValueAtTime(0, ctx.currentTime + delay + dur);
+      o.start(ctx.currentTime + delay);
+      o.stop(ctx.currentTime + delay + dur + 0.05);
+    });
+  } catch(e) {}
+}
+
+function sonarDuplicado() {
+  try {
+    const ctx = getAudioCtx();
+    // Tono descendente — advertencia
+    [[500, 0, 0.18], [350, 0.2, 0.2]].forEach(([freq, delay, dur]) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'square';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0, ctx.currentTime + delay);
+      g.gain.linearRampToValueAtTime(0.2, ctx.currentTime + delay + 0.02);
+      g.gain.linearRampToValueAtTime(0, ctx.currentTime + delay + dur);
+      o.start(ctx.currentTime + delay);
+      o.stop(ctx.currentTime + delay + dur + 0.05);
+    });
+  } catch(e) {}
+}
+
+function sonarError() {
+  try {
+    const ctx = getAudioCtx();
+    // Tono grave — rechazo
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sawtooth';
+    o.frequency.value = 220;
+    g.gain.setValueAtTime(0, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(0.3, ctx.currentTime + 0.02);
+    g.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.35);
+    o.start(ctx.currentTime);
+    o.stop(ctx.currentTime + 0.4);
+  } catch(e) {}
+}
+
+// ── Datos ──────────────────────────────────────────────────────────────────────
 const defaultCodes = [
-  "TKT-001","TKT-002","TKT-003","TKT-004","TKT-005",
-  "TKT-006","TKT-007","TKT-008","TKT-009","TKT-010"
+  "TKT-001,Juan Pérez López,Empresa ABC S.R.L.",
+  "TKT-002,María González,Constructora Norte",
+  "TKT-003,Carlos Mamani,Inversiones del Sur",
+  "TKT-004,Ana Rodríguez,Banco Nacional",
+  "TKT-005,Luis Quispe,Ministerio de Educación"
 ];
 
 function ls_get(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
 function ls_set(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
 
 function init() {
-  const saved = ls_get('tickets_qr_v2');
+  const saved = ls_get('tickets_qr_v3');
   if (saved) { try { tickets = JSON.parse(saved); } catch(e) { cargarDefault(); } }
   else { cargarDefault(); }
   renderLista();
@@ -203,10 +273,13 @@ function init() {
 
 function cargarDefault() {
   tickets = {};
-  defaultCodes.forEach(c => tickets[c] = { escaneado: false, veces: 0 });
+  defaultCodes.forEach(linea => {
+    const [cod, nom='', emp=''] = linea.split(',').map(s => s.trim());
+    if (cod) tickets[cod] = { escaneado: false, veces: 0, nombre: nom, empresa: emp };
+  });
 }
 
-function guardar() { ls_set('tickets_qr_v2', JSON.stringify(tickets)); }
+function guardar() { ls_set('tickets_qr_v3', JSON.stringify(tickets)); }
 
 function renderLista() {
   const el = document.getElementById('lista-tickets');
@@ -217,12 +290,16 @@ function renderLista() {
   }
   el.innerHTML = keys.map(k => {
     const t = tickets[k];
+    const nom = t.nombre ? `<span style="font-size:11px;color:#555;margin-left:6px;">${t.nombre}</span>` : '';
     let badge = !t.escaneado
       ? '<span class="badge badge-pend">Pendiente</span>'
       : t.veces === 1
         ? '<span class="badge badge-ok">✓ Ingresó</span>'
-        : `<span class="badge badge-dup">⚠ ×${t.veces} duplicado</span>`;
-    return `<div class="ticket-item"><span class="ticket-codigo">${k}</span>${badge}</div>`;
+        : `<span class="badge badge-dup">⚠ ×${t.veces}</span>`;
+    return `<div class="ticket-item">
+      <span><span class="ticket-codigo">${k}</span>${nom}</span>
+      ${badge}
+    </div>`;
   }).join('');
 }
 
@@ -234,17 +311,43 @@ function actualizarContadores() {
   document.getElementById('cnt-pend').textContent = keys.length - ok;
 }
 
-function mostrarResultado(clase, icono, titulo, sub) {
-  const el = document.getElementById('resultado');
+// ── Mostrar resultado ──────────────────────────────────────────────────────────
+function mostrarResultado(clase, icono, titulo, sub, ticket) {
+  const el  = document.getElementById('resultado');
+  const elN = document.getElementById('res-nombre');
+  const elE = document.getElementById('res-empresa');
+  const elC = document.getElementById('res-codigo');
+  const elS = document.getElementById('res-sub');
+
   el.className = 'resultado ' + clase;
-  el.style.display = 'block';
-  document.getElementById('res-icono').textContent = icono;
+  document.getElementById('res-icono').textContent  = icono;
   document.getElementById('res-titulo').textContent = titulo;
-  document.getElementById('res-sub').textContent = sub;
+  elS.textContent = sub;
+
+  if (ticket && ticket.nombre) {
+    elN.textContent = ticket.nombre;
+    elN.style.display = 'block';
+    elE.textContent = ticket.empresa || '';
+    elE.style.display = ticket.empresa ? 'block' : 'none';
+    elC.textContent = ticket.codigo || '';
+    elC.style.display = 'block';
+  } else {
+    elN.style.display = 'none';
+    elE.style.display = 'none';
+    elC.textContent = sub;
+    elC.style.display = 'block';
+  }
+
+  el.style.display = 'block';
+  el.classList.remove('visible');
+  void el.offsetWidth; // forzar reflow para reiniciar animación
+  el.classList.add('visible');
+
   clearTimeout(el._t);
-  el._t = setTimeout(() => { el.style.display = 'none'; }, 4000);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 5000);
 }
 
+// ── Procesar código ────────────────────────────────────────────────────────────
 function procesarCodigo(raw) {
   const codigo = (raw || '').trim().toUpperCase();
   if (!codigo) return;
@@ -254,27 +357,38 @@ function procesarCodigo(raw) {
   ultimoTiempo = ahora;
 
   if (tickets.hasOwnProperty(codigo)) {
-    tickets[codigo].veces = (tickets[codigo].veces || 0) + 1;
-    if (tickets[codigo].veces === 1) {
-      tickets[codigo].escaneado = true;
-      mostrarResultado('res-ok', '✅', '¡Acceso permitido!', codigo + ' — validado correctamente.');
+    const t = tickets[codigo];
+    t.veces = (t.veces || 0) + 1;
+    if (t.veces === 1) {
+      t.escaneado = true;
+      sonarOK();
+      mostrarResultado('res-ok', '✅', '¡Acceso permitido!', '',
+        { codigo, nombre: t.nombre, empresa: t.empresa });
     } else {
-      mostrarResultado('res-dup', '⚠️', 'Ticket ya utilizado', codigo + ' fue escaneado ' + tickets[codigo].veces + ' veces.');
+      sonarDuplicado();
+      mostrarResultado('res-dup', '⚠️', 'Ticket ya utilizado',
+        `Escaneado ${t.veces} veces`,
+        { codigo, nombre: t.nombre, empresa: t.empresa });
     }
   } else {
-    mostrarResultado('res-no', '❌', 'Ticket no encontrado', '"' + codigo + '" no existe en la lista.');
+    sonarError();
+    mostrarResultado('res-no', '❌', 'Ticket no encontrado',
+      `"${codigo}" no existe en la lista.`, null);
   }
   guardar();
   renderLista();
   actualizarContadores();
 }
 
+// ── Cámara ─────────────────────────────────────────────────────────────────────
 async function toggleCamara() {
   camaraActiva ? detenerCamara() : await iniciarCamara();
 }
 
 async function iniciarCamara() {
   try {
+    // Desbloquear AudioContext en gesto de usuario
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } }
     });
@@ -292,15 +406,15 @@ async function iniciarCamara() {
     camaraActiva = true;
     iniciarScanLoop();
   } catch(e) {
-    mostrarResultado('res-no', '📵', 'Sin acceso a la cámara', 'Permite el permiso de cámara en el navegador e intenta de nuevo.');
+    mostrarResultado('res-no', '📵', 'Sin acceso a la cámara',
+      'Permite el permiso de cámara en el navegador.', null);
   }
 }
 
 function detenerCamara() {
   if (streamActivo) { streamActivo.getTracks().forEach(t => t.stop()); streamActivo = null; }
-  if (scanLoop) { cancelAnimationFrame(scanLoop); scanLoop = null; }
-  const video = document.getElementById('video');
-  video.srcObject = null;
+  if (scanLoop)     { cancelAnimationFrame(scanLoop); scanLoop = null; }
+  document.getElementById('video').srcObject = null;
   document.getElementById('camara-box').style.display = 'none';
   document.getElementById('btn-camara').classList.remove('btn-camara-activa');
   document.getElementById('btn-camara').innerHTML = `
@@ -311,13 +425,13 @@ function detenerCamara() {
 }
 
 function iniciarScanLoop() {
-  const video = document.getElementById('video');
+  const video  = document.getElementById('video');
   const canvas = document.getElementById('canvas-qr');
-  const ctx = canvas.getContext('2d');
+  const ctx    = canvas.getContext('2d');
   function tick() {
     if (!camaraActiva) return;
     if (video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
-      canvas.width = video.videoWidth;
+      canvas.width  = video.videoWidth;
       canvas.height = video.videoHeight;
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -331,8 +445,11 @@ function iniciarScanLoop() {
   tick();
 }
 
+// ── Manual ─────────────────────────────────────────────────────────────────────
 function toggleManual() {
   if (camaraActiva) detenerCamara();
+  // Desbloquear AudioContext en gesto de usuario
+  try { getAudioCtx(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch(e) {}
   const box = document.getElementById('manual-box');
   const visible = box.style.display === 'block';
   box.style.display = visible ? 'none' : 'block';
@@ -346,18 +463,38 @@ function submitManual() {
   input.focus();
 }
 
+// ── Editar lista ───────────────────────────────────────────────────────────────
 function toggleEditar() {
   const panel = document.getElementById('edit-panel');
   const visible = panel.style.display === 'block';
   panel.style.display = visible ? 'none' : 'block';
-  if (!visible) document.getElementById('textarea-tickets').value = Object.keys(tickets).join('\n');
+  if (!visible) {
+    // Serializar tickets al textarea: codigo, nombre, empresa
+    document.getElementById('textarea-tickets').value = Object.keys(tickets).map(k => {
+      const t = tickets[k];
+      const parts = [k];
+      if (t.nombre)  parts.push(t.nombre);
+      if (t.empresa) parts.push(t.empresa);
+      return parts.join(', ');
+    }).join('\n');
+  }
 }
 
 function guardarLista() {
   const lineas = document.getElementById('textarea-tickets').value
-    .split('\n').map(l => l.trim().toUpperCase()).filter(l => l.length > 0);
+    .split('\n').map(l => l.trim()).filter(l => l.length > 0);
   const nuevos = {};
-  lineas.forEach(c => { nuevos[c] = tickets[c] || { escaneado: false, veces: 0 }; });
+  lineas.forEach(linea => {
+    const partes = linea.split(',').map(s => s.trim());
+    const cod = partes[0].toUpperCase();
+    const nom = partes[1] || '';
+    const emp = partes[2] || '';
+    if (cod) {
+      nuevos[cod] = tickets[cod]
+        ? { ...tickets[cod], nombre: nom, empresa: emp }
+        : { escaneado: false, veces: 0, nombre: nom, empresa: emp };
+    }
+  });
   tickets = nuevos;
   guardar();
   renderLista();
@@ -367,7 +504,9 @@ function guardarLista() {
 
 function resetearEscaneos() {
   if (!confirm('¿Reiniciar todos los escaneos? Los códigos se conservan.')) return;
-  Object.keys(tickets).forEach(k => { tickets[k] = { escaneado: false, veces: 0 }; });
+  Object.keys(tickets).forEach(k => {
+    tickets[k] = { ...tickets[k], escaneado: false, veces: 0 };
+  });
   guardar();
   renderLista();
   actualizarContadores();
